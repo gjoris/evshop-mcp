@@ -16,6 +16,7 @@ All notable changes are listed here. The format follows
   (#15).
 - Brand and model filters ignore accents, so `Citroen` finds `Citroën` and `Škoda` finds `Skoda`
   (#16).
+- km with a space, comma or dot as thousands separator ("56 000 km") is read correctly (#17).
 
 ### Added
 
