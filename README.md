@@ -42,6 +42,35 @@ Equipment flags are `true` (named in the option list or description), `false` (e
 absent, e.g. "geen trekhaak") or `null` (not mentioned — unknown, not absent). A tow hitch that is
 only "voorbereiding" (pre-wiring) stays `null` with a note.
 
+## What the data can and cannot tell you
+
+- **Battery report.** EV Shop advertises a battery analysis with a report, but it does not publish
+  the report per car. `get_car` returns `battery.report_url: null` with a note; ask EV Shop for the
+  report. The state of health (`battery_soh_pct`) is read from the description when the dealer
+  wrote it there (e.g. "96.4% Batterijcapaciteit", "91,8 % SoH") — about a third of the cars.
+- **Year.** The first registration ("06/2022") is in the description for some cars only. For the
+  others the year comes from "Bouwjaar" on the car page, which costs one request per car. Year
+  filters therefore read car pages, up to `EVSHOP_MAX_DETAILS` per search; cars that could not be
+  checked are listed under `not_checked`.
+- **Reservation status** ("Op Voorraad", "Gereserveerd", "Snel Beschikbaar") is only on car pages:
+  use `get_car` or `include_details=true`.
+- **Range.** "Actieradius" is the manufacturer figure, normally WLTP.
+- **Third-party sales.** Some cars are sold on behalf of a customer or a third party; the
+  description says so and `sold_by_third_party` reflects it. Warranty can differ for those.
+- **Distance.** There is one showroom (Mechelsesteenweg 328M, 9200 Dendermonde). Its coordinates
+  are a street-level estimate from OpenStreetMap; `distance_km` is a straight line from the
+  postcode centroid.
+
+## robots.txt
+
+evshop.be's `robots.txt` blocks AI crawlers such as ClaudeBot and Claude-Web site-wide, and asks
+all agents to avoid heavy filter URLs (`?orderby=`, `?pagesize=`, `?pagenumber=`, `?add_to_wishlist=`,
+nonce/action parameters). This server is not a crawler: it fetches only when a user calls a tool,
+never indexes or stores the site beyond a short cache, says who it is in its user agent, keeps to
+those generic `Disallow` rules (it uses `/page/N/` paths and the `min_price_incl`/`max_price_incl`
+filters the site itself links to), and waits at least a second between requests. If EV Shop asks
+for automated access to stop, this project will honour that.
+
 ## Install
 
 Requires [uv](https://docs.astral.sh/uv/) and Python ≥ 3.12.
