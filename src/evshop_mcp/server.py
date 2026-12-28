@@ -128,6 +128,7 @@ def _summary(card: dict[str, Any], prod: dict[str, Any] | None) -> dict[str, Any
         "km": card["km"],
         "battery_kwh": card["battery_kwh"],
         "range_km": card["range_km"],
+        "battery_kwh_note": parse.capacity_note(card["battery_kwh"], soh),
         "battery_soh_pct": soh,
         "battery_soh_text": soh_line,
         "sold_by_third_party": parse.third_party(texts) is not None,
@@ -145,6 +146,7 @@ def _add_detail(c: dict[str, Any], det: dict[str, Any] | None) -> None:
         c["year"], c["year_source"] = y, "'Bouwjaar' on the car page"
     if c["battery_soh_pct"] is None:
         c["battery_soh_pct"], c["battery_soh_text"] = parse.soh(det["description"])
+        c["battery_kwh_note"] = parse.capacity_note(c["battery_kwh"], c["battery_soh_pct"])
 
 
 def _distance(origin: tuple[str, float, float] | None) -> float | None:
@@ -332,6 +334,7 @@ async def get_car(car: str) -> dict[str, Any]:
     tp = parse.third_party(desc)
     kind = next((t for t in desc if re.search(r"louter informatief|levertijd", t, re.I)), None)
     pid = det["id"]
+    capacity = parse.kwh(specs.get("Batterij capaciteit"))
     return {
         "id": pid,
         "title": det["title"],
@@ -350,7 +353,8 @@ async def get_car(car: str) -> dict[str, Any]:
         "colour": specs.get("Kleur"),
         "interior": " / ".join(x for x in (specs.get("Bekleding"), specs.get("Interieurkleur")) if x) or None,
         "battery": {
-            "capacity_kwh": parse.kwh(specs.get("Batterij capaciteit")),
+            "capacity_kwh": capacity,
+            "capacity_note": parse.capacity_note(capacity, soh),
             "soh_pct": soh,
             "soh_text": soh_line,
             "report_url": None,
