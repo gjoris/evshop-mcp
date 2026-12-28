@@ -225,3 +225,12 @@ def test_warranty_lines_are_not_the_state_of_health(lines, v):
 @pytest.mark.parametrize("s,v", [("Citroën", "citroen"), ("Škoda Enyaq", "skoda enyaq"), ("ID.4", "id 4"), ("ë-C4", "e c4")])
 def test_norm_drops_diacritics(s, v):
     assert parse.norm(s) == v
+
+
+@pytest.mark.parametrize("s", ["56 000 km", "56,000 km", "56.000 km", "56\u202f000 km", "56\u00a0000km", "56000 km"])
+def test_km_thousands_separators(s):
+    assert parse.km(s) == 56000
+
+
+def test_spec_int_thousands_separators():
+    assert parse.spec_int({"Kilometerstand": " 56 000 km"}, "Kilometerstand") == 56000
