@@ -21,4 +21,6 @@ All notable changes are listed here. The format follows
   in stock (#3).
 - Car pages are cached for 2 hours (`EVSHOP_CAR_TTL_S`), list pages for 30 minutes (#4).
 - Weekly live canary that opens an issue when the site's structure changes (#5).
+- README: data limits (battery report, year, status, range, distance) and how the server relates
+  to `robots.txt` (#6).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
