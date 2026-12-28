@@ -256,3 +256,18 @@ def test_default_cache_dir(monkeypatch, tmp_path):
     assert fetch.default_cache_dir() == tmp_path / "evshop-mcp"
     monkeypatch.delenv("XDG_CACHE_HOME")
     assert fetch.default_cache_dir() == fetch.Path.home() / ".cache" / "evshop-mcp"
+
+
+def test_a_longer_ttl_keeps_a_page_fresh(monkeypatch, sleeps):
+    hits, handler = counting()
+    f = make(handler)
+    asyncio.run(f.get_text("/car", ttl=fetch.CAR_TTL_S))
+    monkeypatch.setattr(fetch, "CACHE_TTL_S", -1)
+    asyncio.run(f.get_text("/car", ttl=fetch.CAR_TTL_S))
+    assert len(hits) == 1
+    asyncio.run(f.get_text("/car"))  # the default TTL has expired
+    assert len(hits) == 2
+
+
+def test_car_ttl_is_at_least_the_list_ttl():
+    assert fetch.CAR_TTL_S >= fetch.CACHE_TTL_S

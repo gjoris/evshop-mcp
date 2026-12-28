@@ -225,3 +225,16 @@ def test_fetch_errors_other_than_not_found_propagate():
             run(server._detail_page("/product/x/"))
     finally:
         server.fetcher = server_fetcher
+
+
+def test_car_pages_use_the_car_page_ttl(monkeypatch):
+    seen = []
+
+    class Recorder:
+        async def get_text(self, path, params=None, ttl=None):
+            seen.append((path, ttl))
+            return "<html></html>"
+
+    monkeypatch.setattr(server, "fetcher", Recorder())
+    run(server._detail_page("/product/x/"))
+    assert seen == [("/product/x/", server.CAR_TTL_S)]
