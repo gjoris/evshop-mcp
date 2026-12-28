@@ -220,3 +220,8 @@ def test_negation_and_exclusions_apply_only_next_to_the_item(line, flag, value):
 )
 def test_warranty_lines_are_not_the_state_of_health(lines, v):
     assert parse.soh(lines)[0] == v
+
+
+@pytest.mark.parametrize("s,v", [("Citroën", "citroen"), ("Škoda Enyaq", "skoda enyaq"), ("ID.4", "id 4"), ("ë-C4", "e c4")])
+def test_norm_drops_diacritics(s, v):
+    assert parse.norm(s) == v
