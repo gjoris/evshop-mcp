@@ -271,3 +271,48 @@ def test_a_longer_ttl_keeps_a_page_fresh(monkeypatch, sleeps):
 
 def test_car_ttl_is_at_least_the_list_ttl():
     assert fetch.CAR_TTL_S >= fetch.CACHE_TTL_S
+
+
+def test_follows_redirects_within_the_site(sleeps):
+    def handler(req):
+        if req.url.path == "/":
+            return httpx.Response(301, headers={"Location": "/product/a/"})
+        return httpx.Response(200, text=f"at {req.url}")
+
+    assert asyncio.run(make(handler).get_text("/?p=1")) == "at https://evshop.be/product/a/"
+
+
+@pytest.mark.parametrize("location", ["http://127.0.0.1:8080/secret", "https://evshop.be.evil.example/x", "http://evshop.be/x"])
+def test_refuses_redirects_to_other_hosts(location, sleeps):
+    def handler(req):
+        return httpx.Response(301, headers={"Location": location})
+
+    f = make(handler)
+    with pytest.raises(FetchError, match="redirect"):
+        asyncio.run(f.get_text("/?p=1"))
+    assert not f._cache
+
+
+def test_refuses_redirect_loops(sleeps):
+    with pytest.raises(FetchError, match="too many redirects"):
+        asyncio.run(make(lambda req: httpx.Response(302, headers={"Location": "/again/"})).get_text("/"))
+
+
+def test_redirect_without_location(sleeps):
+    with pytest.raises(FetchError, match="HTTP 301"):
+        asyncio.run(make(lambda req: httpx.Response(301)).get_text("/"))
+
+
+def test_stops_reading_at_the_size_limit(monkeypatch, sleeps):
+    monkeypatch.setattr(fetch, "MAX_BYTES", 10)
+    chunks = []
+
+    class Body(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            for _ in range(100):
+                chunks.append(1)
+                yield b"x" * 8
+
+    with pytest.raises(FetchError, match="too large"):
+        asyncio.run(make(lambda req: httpx.Response(200, stream=Body())).get_text("/big"))
+    assert len(chunks) < 5
