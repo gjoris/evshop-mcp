@@ -27,6 +27,9 @@ No login, no browser, no JavaScript is ever executed.
 | `search_cars` | Filter on brand, model (title words), price, year, km, battery kWh, and postcode + radius. Adds `distance_km` (straight line to the showroom). `include_details=true` also reads each result's car page for reservation status. |
 | `get_car` | One car by id, slug or URL: specifications, full option list, tri-state flags for heat pump, tow hitch and 360° camera (with evidence and source), battery capacity and state of health, range, warranty, status, price incl./excl. VAT and contact. |
 
+The site shows € 0 when the price is on request: such cars get `price_eur: null` and
+`price_on_request: true`, and price filters leave them out.
+
 When the listed battery capacity equals the state of health in % (the site sometimes puts the SoH
 in the capacity field), `battery_kwh_note` says so; the real capacity is then unknown.
 

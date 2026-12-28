@@ -16,4 +16,5 @@ All notable changes are listed here. The format follows
 - Polite fetcher (≥1 s, memory and disk cache, stale copy when the site fails).
 - `battery_kwh_note` / `battery.capacity_note` when the listed capacity is really the state of
   health in % (#1).
+- `price_on_request` when the site shows € 0 instead of a price (#2).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
