@@ -270,9 +270,18 @@ FLAGS: dict[str, re.Pattern[str]] = {
         re.I,
     ),
 }
-_NEGATION = re.compile(r"\b(geen|zonder|niet|no|without|sans)\b", re.I)
-_PREPARED = re.compile(r"voorbereiding|voorbereid|prepar", re.I)
-_NOT_360 = re.compile(r"\b\d{3}\s*(?:pk|ps|hp|kw)\b|dashcam", re.I)
+# A negation counts only right before the item ("geen trekhaak", "zonder elektrische trekhaak")
+# or right after it ("Warmtepomp: nee"); "Vaste trekhaak (niet afneembaar)" stays positive.
+_NEG_BEFORE = re.compile(r"\b(geen|zonder|no|without|sans)\s+(?:[\w-]+\s+){0,2}$", re.I)
+_NEG_AFTER = re.compile(r"^\s*[:=-]\s*(nee|neen|no|niet|non)\b", re.I)
+_PREPARED = re.compile(r"(voorbereiding|voorbereid|prepar\w*)\s+(?:voor\s+)?(?:[\w-]+\s+)?$", re.I)
+_POWER_AFTER = re.compile(r"^\s*(pk|ps|hp|kw)\b", re.I)
+
+
+def _is_power(text: str, m: re.Match[str]) -> bool:
+    """The "360" in the match is a horsepower figure ("265 kW/360 PK")."""
+    i = text.find("360", m.start(), m.end())
+    return i >= 0 and bool(_POWER_AFTER.match(text[i + 3 :]))
 
 
 def equipment_flags(sources: dict[str, list[str]]) -> dict[str, dict[str, Any]]:
@@ -284,15 +293,18 @@ def equipment_flags(sources: dict[str, list[str]]) -> dict[str, dict[str, Any]]:
         note = None
         for source, texts in sources.items():
             for t in texts:
-                if not rx.search(t) or (name == "camera_360" and _NOT_360.search(t)):
-                    continue
-                hits.append({"source": source, "text": t})
-                if _NEGATION.search(t):
-                    value = False if value is None else value
-                elif _PREPARED.search(t):
-                    note = "only prepared for it (pre-wiring), not fitted"
-                else:
-                    value = True
+                for m in rx.finditer(t):
+                    before = t[: m.start()]
+                    if name == "camera_360" and (_is_power(t, m) or "dashcam" in before.lower()):
+                        continue
+                    hits.append({"source": source, "text": t})
+                    if _NEG_BEFORE.search(before) or _NEG_AFTER.match(t[m.end() :]):
+                        value = False if value is None else value
+                    elif _PREPARED.search(before):
+                        note = "only prepared for it (pre-wiring), not fitted"
+                    else:
+                        value = True
+                    break
         flag: dict[str, Any] = {"value": value, "evidence": hits[:4]}
         if note and value is not True:
             flag["note"] = note
