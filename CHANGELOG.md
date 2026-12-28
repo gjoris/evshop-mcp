@@ -17,4 +17,6 @@ All notable changes are listed here. The format follows
 - `battery_kwh_note` / `battery.capacity_note` when the listed capacity is really the state of
   health in % (#1).
 - `price_on_request` when the site shows € 0 instead of a price (#2).
+- `representative_listing` in `search_cars` for listings that show a model to order, not one car
+  in stock (#3).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
