@@ -1,6 +1,6 @@
 [project]
 name = "evshop-mcp"
-version = "0.1.0"
+version = "1.0.0"
 description = "Read-only MCP server for the used electric car stock of EV Shop (evshop.be, Dendermonde, Belgium)"
 readme = "README.md"
 requires-python = ">=3.12"

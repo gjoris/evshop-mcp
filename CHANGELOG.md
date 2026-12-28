@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+First stable release.
+
 ### Fixed
 
 - Redirects are followed only within evshop.be, and bodies are read in chunks up to the size
@@ -36,3 +40,6 @@ All notable changes are listed here. The format follows
 - README: data limits (battery report, year, status, range, distance) and how the server relates
   to `robots.txt` (#6).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
+
+[Unreleased]: https://github.com/gjoris/evshop-mcp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/gjoris/evshop-mcp/releases/tag/v1.0.0
