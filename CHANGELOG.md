@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `search_cars`: brand, model, price, year, km, battery kWh and postcode + radius filters over the
+  EV Shop stock, with straight-line distance to the showroom. Price filters are applied by the site
+  and checked again locally.
+- `get_car`: specifications, options, tri-state flags for heat pump, tow hitch and 360° camera with
+  evidence, battery capacity and state of health, warranty, reservation status and contact.
+- Polite fetcher (≥1 s, memory and disk cache, stale copy when the site fails).
+- CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
