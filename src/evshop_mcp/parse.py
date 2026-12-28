@@ -93,10 +93,17 @@ def kwh(s: str | None) -> float | int | None:
     return int(v) if v.is_integer() else v
 
 
+_THOUSANDS = r"\d{1,3}(?:[ .,\u00a0\u202f]\d{3})+|\d+"
+
+
+def _whole(text: str) -> int:
+    return int(re.sub(r"\D", "", text))
+
+
 def km(s: str | None) -> int | None:
-    """"56000 km" / "56.000 km" -> 56000."""
-    m = re.search(r"(\d[\d.]*)\s*km", s or "", re.I)
-    return int(m.group(1).replace(".", "")) if m else None
+    """"56000 km" / "56.000 km" / "56 000 km" / "56,000 km" -> 56000."""
+    m = re.search(rf"({_THOUSANDS})\s*km", s or "", re.I)
+    return _whole(m.group(1)) if m else None
 
 
 def product_id_from_url(url: str) -> int | None:
@@ -385,5 +392,5 @@ def status(labels: list[str]) -> dict[str, Any]:
 
 
 def spec_int(specs: dict[str, str], key: str) -> int | None:
-    m = re.search(r"\d[\d.]*", specs.get(key, ""))
-    return int(m.group(0).replace(".", "")) if m else None
+    m = re.search(_THOUSANDS, specs.get(key, ""))
+    return _whole(m.group(0)) if m else None
