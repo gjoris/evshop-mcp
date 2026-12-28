@@ -72,3 +72,8 @@ Feature: Search the EV Shop stock
     When I search with price_max 35000
     Then car 20035 is not in the result
     And the result says price filters leave out cars with the price on request
+
+  Scenario: Representative order listings are marked
+    When I search with brand "BYD" and model "Han"
+    Then car 9119 is marked as a representative listing
+    And no car page was read

@@ -297,3 +297,13 @@ def on_request_note(ctx):
 @then("the car is marked as price on request")
 def car_on_request(ctx):
     assert ctx["car"]["price_eur"] is None and ctx["car"]["price_on_request"] is True
+
+
+@then(parsers.parse("car {cid:d} is marked as a representative listing"))
+def representative_in_search(ctx, cid):
+    assert "informatief" in _car(ctx, cid)["representative_listing"]
+
+
+@then("no car page was read")
+def no_car_pages(ctx, site):
+    assert site.detail_requests() == 0
