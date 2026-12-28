@@ -1,1 +1,74 @@
 # evshop-mcp
+
+[![tests](https://github.com/gjoris/evshop-mcp/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/gjoris/evshop-mcp/actions/workflows/tests.yml?query=branch%3Amain)
+[![coverage](https://img.shields.io/badge/coverage-100%25%20lines%20%2B%20branches-brightgreen)](https://github.com/gjoris/evshop-mcp/blob/main/pyproject.toml)
+[![release](https://img.shields.io/github/v/release/gjoris/evshop-mcp)](https://github.com/gjoris/evshop-mcp/releases/latest)
+[![python](https://img.shields.io/badge/python-%E2%89%A53.12-blue)](https://github.com/gjoris/evshop-mcp/blob/main/pyproject.toml)
+[![license: MIT](https://img.shields.io/github/license/gjoris/evshop-mcp)](https://github.com/gjoris/evshop-mcp/blob/main/LICENSE)
+
+A read-only [MCP](https://modelcontextprotocol.io) server (stdio) for the stock of
+**EV Shop** — <https://evshop.be>, a used electric car specialist in Dendermonde (Belgium) that
+runs a battery analysis on its cars.
+
+The site is WordPress/WooCommerce. The server reads three public sources:
+
+| Source | Used for |
+|---|---|
+| `/elektrische-wagen-kopen/` and `/page/N/` (12 cars per page) | price, VAT-deductible, lease, battery kWh, km, range |
+| `/wp-json/wp/v2/product` and `/wp-json/wp/v2/brand` (WordPress REST API) | id, brand, description (first registration, state of health) |
+| `/product/<slug>/` (one car page) | specifications, options, status (reserved), price excl. VAT |
+
+No login, no browser, no JavaScript is ever executed.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `search_cars` | Filter on brand, model (title words), price, year, km, battery kWh, and postcode + radius. Adds `distance_km` (straight line to the showroom). `include_details=true` also reads each result's car page for reservation status. |
+| `get_car` | One car by id, slug or URL: specifications, full option list, tri-state flags for heat pump, tow hitch and 360° camera (with evidence and source), battery capacity and state of health, range, warranty, status, price incl./excl. VAT and contact. |
+
+Equipment flags are `true` (named in the option list or description), `false` (explicitly
+absent, e.g. "geen trekhaak") or `null` (not mentioned — unknown, not absent). A tow hitch that is
+only "voorbereiding" (pre-wiring) stays `null` with a note.
+
+## Install
+
+Requires [uv](https://docs.astral.sh/uv/) and Python ≥ 3.12.
+
+```bash
+git clone https://github.com/gjoris/evshop-mcp.git
+cd evshop-mcp
+uv sync
+claude mcp add -s user evshop -- uv run --directory "$PWD" evshop-mcp
+```
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `EVSHOP_MIN_INTERVAL_S` | `1.2` | seconds between requests (never below 1) |
+| `EVSHOP_CACHE_TTL_S` | `1800` | how long a page is reused |
+| `EVSHOP_STALE_MAX_S` | `86400` | how old a cached page may be when the site fails |
+| `EVSHOP_CACHE_DIR` | `~/.cache/evshop-mcp` | disk cache; empty or `off` disables it |
+| `EVSHOP_MAX_LIST_PAGES` | `15` | list pages read per search |
+| `EVSHOP_MAX_DETAILS` | `25` | car pages read per search (year filter, `include_details`) |
+
+## Politeness and safety
+
+- One request at a time, at least 1 s apart, cached in memory and on disk.
+- The user agent says what it is: `evshop-mcp/<version> (+https://github.com/gjoris/evshop-mcp)`.
+- Everything from the site is treated as untrusted data: it is parsed as JSON or matched as
+  text, never executed, and only links on `evshop.be` that the server builds itself are followed.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Tests run offline against saved pages:
+
+```bash
+uv run pytest                          # unit + BDD tests, 100% line and branch coverage
+uv run python scripts/smoke_stdio.py   # live: all cars and cars up to EUR 35,000, over stdio
+```
+
+## License
+
+[MIT](LICENSE). Postcode coordinates: [GeoNames](https://www.geonames.org/) (CC BY 4.0).
