@@ -1,0 +1,28 @@
+[project]
+name = "evshop-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for the used electric car stock of EV Shop (evshop.be, Dendermonde, Belgium)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "httpx>=0.29.0",
+    "mcp>=2.4.1",
+]
+
+[project.scripts]
+evshop-mcp = "evshop_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.9.5,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-bdd>=9.0.1",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
