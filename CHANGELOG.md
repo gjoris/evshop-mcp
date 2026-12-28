@@ -19,4 +19,5 @@ All notable changes are listed here. The format follows
 - `price_on_request` when the site shows € 0 instead of a price (#2).
 - `representative_listing` in `search_cars` for listings that show a model to order, not one car
   in stock (#3).
+- Car pages are cached for 2 hours (`EVSHOP_CAR_TTL_S`), list pages for 30 minutes (#4).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
