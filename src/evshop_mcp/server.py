@@ -12,7 +12,7 @@ from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
 from . import __version__, geo, parse
-from .fetch import Fetcher, FetchError
+from .fetch import CAR_TTL_S, Fetcher, FetchError
 
 MAX_LIST_PAGES = int(os.environ.get("EVSHOP_MAX_LIST_PAGES", "15"))  # 12 cars per page
 MAX_API_PAGES = 5  # 100 products per API page
@@ -96,7 +96,7 @@ async def _products() -> dict[str, dict[str, Any]]:
 
 async def _detail_page(path: str) -> dict[str, Any] | None:
     try:
-        return parse.parse_detail(await fetcher.get_text(path))
+        return parse.parse_detail(await fetcher.get_text(path, ttl=CAR_TTL_S))
     except FetchError as e:
         if str(e).startswith("not found"):
             return None
