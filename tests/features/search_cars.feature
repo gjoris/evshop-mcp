@@ -60,3 +60,15 @@ Feature: Search the EV Shop stock
     Given the site lists "96.4 kWh" as the battery of car "bmw-i4-edrive40"
     When I search with brand "BMW" and model "i4 eDrive40"
     Then car 19324 has a battery capacity note
+
+  Scenario: A car without a public price is marked as price on request
+    Given the site shows price 0 for the Polestar 2 Standard Range
+    When I search with no filters
+    Then car 20035 is marked as price on request
+    And the cars are sorted by price
+
+  Scenario: Price filters leave out cars with the price on request
+    Given the site shows price 0 for the Polestar 2 Standard Range
+    When I search with price_max 35000
+    Then car 20035 is not in the result
+    And the result says price filters leave out cars with the price on request
