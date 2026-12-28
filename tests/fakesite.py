@@ -43,7 +43,7 @@ class FakeSite:
     def detail_requests(self) -> int:
         return sum(1 for p, _ in self.requests if p.startswith("/product/") or p.startswith("/?p="))
 
-    async def get_text(self, path: str, params: dict[str, str] | None = None) -> str:
+    async def get_text(self, path: str, params: dict[str, str] | None = None, ttl: float | None = None) -> str:
         text = await self._serve(path, params)
         for old, new in self.edits:
             text = text.replace(old, new)

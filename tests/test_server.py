@@ -99,7 +99,7 @@ def test_details_fill_missing_soh_and_keep_unknown_year(monkeypatch):
 def test_pagination_stops_on_unexpected_next_links(site, monkeypatch):
     real = site.get_text
 
-    async def odd_next(path, params=None):
+    async def odd_next(path, params=None, ttl=None):
         text = await real(path, params)
         return text.replace("/elektrische-wagen-kopen/page/2/", "https://evil.example/page/9/")
 
@@ -150,7 +150,7 @@ def test_cars_missing_from_the_api_still_appear(site):
 def test_duplicate_and_untitled_cards(site, monkeypatch):
     real = site.get_text
 
-    async def twice(path, params=None):
+    async def twice(path, params=None, ttl=None):
         text = await real(path, params)
         if path == "/elektrische-wagen-kopen/page/2/":
             text += '<li class="product type-product"><a href="https://evshop.be/contact/">x</a></li>'
@@ -188,7 +188,7 @@ def test_resolve_rejects(ref):
 def test_get_car_without_id_has_no_links(site, monkeypatch):
     real = site.get_text
 
-    async def no_shortlink(path, params=None):
+    async def no_shortlink(path, params=None, ttl=None):
         return (await real(path, params)).replace("rel='shortlink'", "rel='x'")
 
     monkeypatch.setattr(site, "get_text", no_shortlink)
@@ -205,7 +205,7 @@ def test_get_car_result_is_json(site):
 def test_get_car_interior_missing(site, monkeypatch):
     real = site.get_text
 
-    async def strip(path, params=None):
+    async def strip(path, params=None, ttl=None):
         t = await real(path, params)
         return t.replace("<strong>Bekleding</strong>", "<strong>x1</strong>").replace("<strong>Interieurkleur</strong>", "<strong>x2</strong>")
 
@@ -215,7 +215,7 @@ def test_get_car_interior_missing(site, monkeypatch):
 
 def test_fetch_errors_other_than_not_found_propagate():
     class Boom:
-        async def get_text(self, path, params=None):
+        async def get_text(self, path, params=None, ttl=None):
             raise FetchError("HTTP 503 for x")
 
     server_fetcher = server.fetcher
