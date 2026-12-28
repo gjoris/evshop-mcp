@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import unicodedata
 from typing import Any
 from urllib.parse import urlparse
 
@@ -59,8 +60,10 @@ def lines(fragment: str) -> list[str]:
 
 
 def norm(s: Any) -> str:
-    """Lower case, accents kept, every run of non-alphanumerics becomes one space."""
-    return re.sub(r"[^0-9a-zà-ÿ]+", " ", str(s or "").lower()).strip()
+    """Lower case without diacritics ("Citroën" -> "citroen"); other characters become one space."""
+    t = unicodedata.normalize("NFKD", str(s or "").lower())
+    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    return re.sub(r"[^0-9a-z]+", " ", t).strip()
 
 
 def int_eur(s: str | None) -> int | None:
