@@ -57,11 +57,19 @@ claude mcp add -s user evshop -- uv run --directory "$PWD" evshop-mcp
 | Variable | Default | Meaning |
 |---|---|---|
 | `EVSHOP_MIN_INTERVAL_S` | `1.2` | seconds between requests (never below 1) |
-| `EVSHOP_CACHE_TTL_S` | `1800` | how long a page is reused |
+| `EVSHOP_CACHE_TTL_S` | `1800` | how long a list page or API answer is reused |
+| `EVSHOP_CAR_TTL_S` | `7200` | how long a car page is reused (never shorter than the above) |
 | `EVSHOP_STALE_MAX_S` | `86400` | how old a cached page may be when the site fails |
 | `EVSHOP_CACHE_DIR` | `~/.cache/evshop-mcp` | disk cache; empty or `off` disables it |
 | `EVSHOP_MAX_LIST_PAGES` | `15` | list pages read per search |
 | `EVSHOP_MAX_DETAILS` | `25` | car pages read per search (year filter, `include_details`) |
+
+## Speed
+
+A search without year filters reads the list pages (~1.9 MB each, 12 cars) and one API answer:
+~10–15 s for the whole stock, less with a price filter. Year filters (for cars whose description
+has no first registration) and `include_details=true` read one car page per car, ≥1 s apart:
+the 24 cars up to EUR 35,000 took ~45 s the first time. Car pages are then reused for 2 hours.
 
 ## Politeness and safety
 
