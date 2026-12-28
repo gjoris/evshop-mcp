@@ -201,6 +201,19 @@ def soh(texts: list[str]) -> tuple[float | None, str | None]:
     return None, None
 
 
+CAPACITY_IS_SOH_NOTE = (
+    "the listed capacity equals the state of health in %; the site probably put the SoH in the "
+    "capacity field, so the real capacity is unknown"
+)
+
+
+def capacity_note(capacity: float | int | None, soh_pct: float | int | None) -> str | None:
+    """A note when a battery capacity in kWh is really the state of health in %."""
+    if capacity is not None and soh_pct is not None and abs(capacity - soh_pct) < 0.05:
+        return CAPACITY_IS_SOH_NOTE
+    return None
+
+
 def first_registration(texts: list[str]) -> str | None:
     """"01/2023" on a line of its own (EV Shop's usual way to give the first registration)."""
     for line in texts[:8]:
