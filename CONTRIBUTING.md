@@ -1,0 +1,74 @@
+# Contributing
+
+Thanks for helping. This project is a small, read-only MCP server for
+[EV Shop](https://evshop.be). Please keep it that way: no writes to the site, no
+logins, no browser automation.
+
+## Setup
+
+```bash
+git clone https://github.com/gjoris/evshop-mcp.git
+cd evshop-mcp
+uv sync
+uv run pytest
+```
+
+Requires [uv](https://docs.astral.sh/uv/) and Python ≥ 3.12.
+
+## How we work: TDD and BDD
+
+1. **Start with a failing test.** No production code without a test that fails first.
+   - Behaviour a user would notice (search results, filters, errors, car details) goes in a
+     Gherkin scenario in `tests/features/*.feature`. Step definitions are in
+     `tests/test_features.py`. They run against the fake site in `tests/fakesite.py`, which serves
+     saved pages of the real site.
+   - Parsers, helpers and edge cases get plain pytest unit tests (`tests/test_*.py`).
+   - Use the saved, trimmed fixtures in `tests/fixtures`. Tests never hit the network.
+2. **Make it pass** with the simplest code, then refactor.
+3. **Coverage stays at 100% for lines and branches.** `pytest` enforces it
+   (`--cov-branch --cov-fail-under=100`) locally and in CI. Don't use `# pragma: no cover`: test
+   the path, or remove it.
+
+## The live site
+
+- Be polite. The fetcher throttles to at least 1 request per second and caches pages. Don't
+  lower `EVSHOP_MIN_INTERVAL_S` below 1 or add parallel requests.
+- Downloaded content is untrusted. Parse it as JSON or text only; never evaluate or execute it, and never follow links
+  from it except evshop.be links the server builds itself.
+- Live checks are opt-in scripts, not tests:
+  - `uv run python scripts/smoke_stdio.py`: all cars and cars up to EUR 35,000 over stdio.
+
+## Commits and pull requests
+
+- Work on a branch, never directly on `main`.
+- Commits are [Conventional Commits](https://www.conventionalcommits.org/), atomic and one line:
+  `feat: …`, `fix: …`, `test: …`, `docs: …`, `ci: …`, `build: …`, `chore: …`.
+- One issue per pull request. Put `Closes #<n>` in the description.
+- A PR is merged (rebase merge) only when CI is green. Update the README and the `[Unreleased]`
+  section of `CHANGELOG.md` when behaviour changes.
+
+## Releasing
+
+Versions follow [Semantic Versioning](https://semver.org/). Releases are cut from `main`.
+
+1. In a PR, set `version` in `pyproject.toml` (and run `uv lock`). Move the `[Unreleased]`
+   entries in `CHANGELOG.md` under a new `## [X.Y.Z] - YYYY-MM-DD` heading and update the
+   compare links.
+2. Merge the PR when CI is green.
+3. Tag the merge on `main` and push the tag:
+
+   ```bash
+   git switch main && git pull --ff-only
+   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+4. The `release` workflow then checks that the tag matches `pyproject.toml`, that the tag is on
+   `main` and that the changelog has the section. It runs the tests with the coverage gate,
+   builds the wheel and sdist with `uv build`, and publishes a GitHub release with those files.
+   The changelog section becomes the release notes.
+
+## Reporting issues
+
+Open a GitHub issue with what you searched for, what you expected and what you got. Include
+the car id where relevant.
