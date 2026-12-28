@@ -39,7 +39,7 @@ When the listed battery capacity equals the state of health in % (the site somet
 in the capacity field), `battery_kwh_note` says so; the real capacity is then unknown.
 
 Equipment flags are `true` (named in the option list or description), `false` (explicitly
-absent, e.g. "geen trekhaak") or `null` (not mentioned — unknown, not absent). A tow hitch that is
+absent: "geen trekhaak", "zonder warmtepomp" or "Warmtepomp: nee") or `null` (not mentioned — unknown, not absent). A tow hitch that is
 only "voorbereiding" (pre-wiring) stays `null` with a note.
 
 ## What the data can and cannot tell you
