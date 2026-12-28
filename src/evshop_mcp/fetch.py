@@ -27,6 +27,7 @@ CAR_TTL_S = max(CACHE_TTL_S, float(os.environ.get("EVSHOP_CAR_TTL_S", "7200")))
 STALE_MAX_S = float(os.environ.get("EVSHOP_STALE_MAX_S", "86400"))
 MAX_BYTES = 10 * 1024 * 1024  # a list or car page is ~1.9 MB
 MAX_CACHE_ENTRIES = 500
+MAX_REDIRECTS = 5
 
 _DEFAULT = object()
 
@@ -104,7 +105,7 @@ class Fetcher:
                 base_url=self.base_url,
                 headers={"User-Agent": USER_AGENT, "Accept-Language": "nl-BE,nl;q=0.9"},
                 timeout=httpx.Timeout(60.0, connect=15.0),
-                follow_redirects=True,
+                follow_redirects=False,  # redirects are followed by hand, only within the site
                 transport=self._transport,
             )
         return self._client
@@ -154,18 +155,37 @@ class Fetcher:
         wait = MIN_INTERVAL_S - (time.monotonic() - self._last)
         if wait > 0:
             await asyncio.sleep(wait)
+        site = httpx.URL(self.base_url)
         try:
-            resp = await self._get_client().get(url)
-        except httpx.HTTPError as e:
-            raise FetchError(f"network error for {key}: {e}") from None
+            for _ in range(MAX_REDIRECTS + 1):
+                status, location, body = await self._get_once(url, key)
+                if status not in (301, 302, 303, 307, 308) or not location:
+                    break
+                nxt = site.join(url).join(location)
+                if nxt.scheme != site.scheme or nxt.host != site.host:
+                    raise FetchError(f"refused redirect for {key} to another site: {nxt.host or location}")
+                url = nxt
+            else:
+                raise FetchError(f"too many redirects for {key}")
         finally:
             self._last = time.monotonic()
-        if resp.status_code == 404:
+        if status == 404:
             raise FetchError(f"not found: {key}")
-        if resp.status_code in (403, 429):
-            raise FetchError(f"HTTP {resp.status_code} for {key}: the site is rate-limiting or blocking; wait before retrying")
-        if resp.status_code != 200:
-            raise FetchError(f"HTTP {resp.status_code} for {key}")
-        if len(resp.content) > MAX_BYTES:
-            raise FetchError(f"response too large for {key}")
-        return resp.text
+        if status in (403, 429):
+            raise FetchError(f"HTTP {status} for {key}: the site is rate-limiting or blocking; wait before retrying")
+        if status != 200:
+            raise FetchError(f"HTTP {status} for {key}")
+        return body
+
+    async def _get_once(self, url: httpx.URL, key: str) -> tuple[int, str | None, str]:
+        """One request; the body is read in chunks and abandoned past MAX_BYTES."""
+        try:
+            async with self._get_client().stream("GET", url) as resp:
+                data = bytearray()
+                async for chunk in resp.aiter_bytes():
+                    data += chunk
+                    if len(data) > MAX_BYTES:
+                        raise FetchError(f"response too large for {key}")
+                return resp.status_code, resp.headers.get("location"), data.decode(resp.encoding or "utf-8", "replace")
+        except httpx.HTTPError as e:
+            raise FetchError(f"network error for {key}: {e}") from None
