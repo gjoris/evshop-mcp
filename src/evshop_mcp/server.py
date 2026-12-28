@@ -133,6 +133,7 @@ def _summary(card: dict[str, Any], prod: dict[str, Any] | None) -> dict[str, Any
         "battery_soh_pct": soh,
         "battery_soh_text": soh_line,
         "sold_by_third_party": parse.third_party(texts) is not None,
+        "representative_listing": parse.representative(texts),
         "availability": parse.availability(title or ""),
         "image": card["image"],
     }
@@ -336,7 +337,6 @@ async def get_car(car: str) -> dict[str, Any]:
     status = parse.status(det["status_labels"])
     status["availability"] = parse.availability(det["title"] or "")
     tp = parse.third_party(desc)
-    kind = next((t for t in desc if re.search(r"louter informatief|levertijd", t, re.I)), None)
     pid = det["id"]
     capacity = parse.kwh(specs.get("Batterij capaciteit"))
     return {
@@ -374,7 +374,7 @@ async def get_car(car: str) -> dict[str, Any]:
         "warranty": {"months": parse.spec_int(specs, "Garantie"), "lines": parse.warranty_lines(desc)},
         "status": status,
         "sold_by_third_party": tp,
-        "representative_listing": kind,
+        "representative_listing": parse.representative(desc),
         "equipment_flags": parse.equipment_flags({"options": det["options"], "description": desc}),
         "options": det["options"],
         "description": desc[:60],

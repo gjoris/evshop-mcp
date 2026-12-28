@@ -232,6 +232,14 @@ def third_party(texts: list[str]) -> str | None:
     return next((t for t in texts if _THIRD_PARTY.search(t)), None)
 
 
+_REPRESENTATIVE = re.compile(r"louter informatief|levertijd", re.I)
+
+
+def representative(texts: list[str]) -> str | None:
+    """The line saying the listing shows a model to order rather than one car in stock."""
+    return next((t for t in texts if _REPRESENTATIVE.search(t)), None)
+
+
 def warranty_lines(texts: list[str]) -> list[str]:
     return [t for t in texts if re.search(r"garantie|warranty", t, re.I)][:6]
 
