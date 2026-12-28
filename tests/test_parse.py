@@ -207,3 +207,16 @@ def test_spec_int():
 )
 def test_negation_and_exclusions_apply_only_next_to_the_item(line, flag, value):
     assert parse.equipment_flags({"description": [line]})[flag]["value"] is value
+
+
+@pytest.mark.parametrize(
+    "lines,v",
+    [
+        (["Batterijgarantie 8 jaar of 160.000 km op 70% batterijcapaciteit"], None),
+        (["8 jaar garantie op minimaal 70% SoH"], None),
+        (["Garantie op 70% SoH", "93,1% SoH"], 93.1),
+        (["Battery warranty: 70% state of health"], None),
+    ],
+)
+def test_warranty_lines_are_not_the_state_of_health(lines, v):
+    assert parse.soh(lines)[0] == v
