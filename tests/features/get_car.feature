@@ -62,3 +62,8 @@ Feature: Details of one car
     Given the site answers "HTTP 500 for /product/bmw-i4-edrive40/"
     When I ask for car "19324" expecting an error
     Then the error mentions "HTTP 500"
+
+  Scenario: A capacity that is really the state of health is flagged
+    Given the site lists "96.4 kWh" as the battery of car "bmw-i4-edrive40"
+    When I ask for car "19324"
+    Then the battery capacity has a note

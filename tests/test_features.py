@@ -256,3 +256,18 @@ def phone(ctx, phone):
 @then(parsers.parse('the reserve link ends with "{tail}"'))
 def reserve(ctx, tail):
     assert ctx["car"]["contact"]["reserve_url"].endswith(tail)
+
+
+@given(parsers.parse('the site lists "{value}" as the battery of car "{slug}"'))
+def capacity_is_soh(site, value, slug):
+    site.edits += [("83.9 kwh", value.lower()), (" 83.9 kWh</span>", f" {value}</span>")]
+
+
+@then(parsers.parse("car {cid:d} has a battery capacity note"))
+def kwh_note(ctx, cid):
+    assert "state of health" in _car(ctx, cid)["battery_kwh_note"]
+
+
+@then("the battery capacity has a note")
+def capacity_note(ctx):
+    assert "state of health" in ctx["car"]["battery"]["capacity_note"]

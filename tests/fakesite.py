@@ -38,11 +38,18 @@ class FakeSite:
         self.fail_on: str | None = None  # only fail for paths containing this
         self.products: list[dict] = json.loads(fixture("wp_products.json"))
         self.api_pages: list[list[dict]] | None = None  # override API paging
+        self.edits: list[tuple[str, str]] = []  # text replacements applied to every page
 
     def detail_requests(self) -> int:
         return sum(1 for p, _ in self.requests if p.startswith("/product/") or p.startswith("/?p="))
 
     async def get_text(self, path: str, params: dict[str, str] | None = None) -> str:
+        text = await self._serve(path, params)
+        for old, new in self.edits:
+            text = text.replace(old, new)
+        return text
+
+    async def _serve(self, path: str, params: dict[str, str] | None = None) -> str:
         params = dict(params or {})
         self.requests.append((path, params))
         if self.fail_with and (self.fail_on is None or self.fail_on in path):

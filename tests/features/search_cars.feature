@@ -55,3 +55,8 @@ Feature: Search the EV Shop stock
     When I search with year_min 2000
     Then at most 1 car page was read
     And the result lists cars that were not checked
+
+  Scenario: A listed capacity that is really the state of health is flagged
+    Given the site lists "96.4 kWh" as the battery of car "bmw-i4-edrive40"
+    When I search with brand "BMW" and model "i4 eDrive40"
+    Then car 19324 has a battery capacity note
