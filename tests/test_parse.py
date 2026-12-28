@@ -186,3 +186,22 @@ def test_spec_int():
     assert parse.spec_int({"Garantie": " 12 maand(en)"}, "Garantie") == 12
     assert parse.spec_int({"Kilometerstand": "56.000 km"}, "Kilometerstand") == 56000
     assert parse.spec_int({}, "Garantie") is None
+
+
+@pytest.mark.parametrize(
+    "line,flag,value",
+    [
+        ("Vaste trekhaak (niet afneembaar)", "tow_hitch", True),
+        ("Warmtepomp, trekhaak, geen panoramadak", "heat_pump", True),
+        ("Warmtepomp, trekhaak, geen panoramadak", "tow_hitch", True),
+        ("Warmtepomp: nee", "heat_pump", False),
+        ("Trekhaak - neen", "tow_hitch", False),
+        ("Geen warmtepomp", "heat_pump", False),
+        ("zonder elektrische trekhaak", "tow_hitch", False),
+        ("360° camera en 408 pk", "camera_360", True),
+        ("Sensoren voor en achter + 360°", "camera_360", True),
+        ("265 kW/360 PK", "camera_360", None),
+    ],
+)
+def test_negation_and_exclusions_apply_only_next_to_the_item(line, flag, value):
+    assert parse.equipment_flags({"description": [line]})[flag]["value"] is value
