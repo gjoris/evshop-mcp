@@ -120,6 +120,7 @@ def _summary(card: dict[str, Any], prod: dict[str, Any] | None) -> dict[str, Any
         "brand": brand,
         "url": card["url"],
         "price_eur": card["price_eur"],
+        "price_on_request": card["price_on_request"],
         "vat_deductible": card["vat_deductible"],
         "lease_eur_month": card["lease_eur_month"],
         "year": int(reg[:4]) if reg else None,
@@ -276,7 +277,10 @@ async def search_cars(
         list_pages_fetched=pages,
         car_pages_fetched=details_read,
         cars=kept[:limit],
-        price_note="price incl. VAT as listed; vat_deductible means EV Shop lists it as VAT-deductible (company buyers)",
+        price_note=(
+            "price incl. VAT as listed; vat_deductible means EV Shop lists it as VAT-deductible (company buyers); "
+            "cars with the price on request (price_eur null) are left out by price filters"
+        ),
     )
     if not include_details:
         result["status_note"] = "reservation status is only on each car's page: use get_car or include_details=true"
@@ -346,6 +350,7 @@ async def get_car(car: str) -> dict[str, Any]:
         "body": specs.get("Carrosserie"),
         "price_eur": det["price_eur"],
         "price_excl_vat_eur": det["price_excl_vat_eur"],
+        "price_on_request": det["price_on_request"],
         "year": _year_from(det),
         "first_registration": reg,
         "km": parse.spec_int(specs, "Kilometerstand"),
