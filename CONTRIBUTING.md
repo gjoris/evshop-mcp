@@ -37,6 +37,8 @@ Requires [uv](https://docs.astral.sh/uv/) and Python ≥ 3.12.
   from it except evshop.be links the server builds itself.
 - Live checks are opt-in scripts, not tests:
   - `uv run python scripts/smoke_stdio.py`: all cars and cars up to EUR 35,000 over stdio.
+  - `uv run python scripts/canary.py`: a structure check that doesn't depend on the stock. It also
+    runs weekly in GitHub Actions and opens an issue when it fails.
 
 ## Commits and pull requests
 
@@ -71,4 +73,4 @@ Versions follow [Semantic Versioning](https://semver.org/). Releases are cut fro
 ## Reporting issues
 
 Open a GitHub issue with what you searched for, what you expected and what you got. Include
-the car id where relevant.
+the car id where relevant. If the site changed its structure, the canary issue is the place.
