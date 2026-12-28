@@ -201,6 +201,8 @@ def test_spec_int():
         ("360° camera en 408 pk", "camera_360", True),
         ("Sensoren voor en achter + 360°", "camera_360", True),
         ("265 kW/360 PK", "camera_360", None),
+        ("Dashcam met 360° camera", "camera_360", None),
+        ("Sensoren voor + 360 pk", "camera_360", None),
     ],
 )
 def test_negation_and_exclusions_apply_only_next_to_the_item(line, flag, value):
