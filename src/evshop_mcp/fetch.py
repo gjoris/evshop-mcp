@@ -21,6 +21,8 @@ BASE_URL = "https://evshop.be"
 USER_AGENT = f"evshop-mcp/{__version__} (+https://github.com/gjoris/evshop-mcp)"
 MIN_INTERVAL_S = max(1.0, float(os.environ.get("EVSHOP_MIN_INTERVAL_S", "1.2")))
 CACHE_TTL_S = float(os.environ.get("EVSHOP_CACHE_TTL_S", "1800"))
+# Car pages are ~1.9 MB each and change slowly (reservation status), so they are kept longer.
+CAR_TTL_S = max(CACHE_TTL_S, float(os.environ.get("EVSHOP_CAR_TTL_S", "7200")))
 # How old a cached page may be when the site fails (network error, 403/429, 5xx).
 STALE_MAX_S = float(os.environ.get("EVSHOP_STALE_MAX_S", "86400"))
 MAX_BYTES = 10 * 1024 * 1024  # a list or car page is ~1.9 MB
@@ -115,9 +117,9 @@ class Fetcher:
                 self._remember(key, hit)
         return hit
 
-    def _fresh(self, key: str) -> str | None:
+    def _fresh(self, key: str, ttl: float | None = None) -> str | None:
         hit = self._lookup(key)
-        if hit and time.time() - hit[0] < CACHE_TTL_S:
+        if hit and time.time() - hit[0] < (CACHE_TTL_S if ttl is None else ttl):
             return hit[1]
         return None
 
@@ -126,14 +128,14 @@ class Fetcher:
             self._cache.pop(next(iter(self._cache)))
         self._cache[key] = hit
 
-    async def get_text(self, path: str, params: dict[str, str] | None = None) -> str:
+    async def get_text(self, path: str, params: dict[str, str] | None = None, ttl: float | None = None) -> str:
         # An empty params dict would drop a query already in the path ("/?p=123").
         url = httpx.URL(path, params=params) if params else httpx.URL(path)
         key = str(url)
-        if (hit := self._fresh(key)) is not None:
+        if (hit := self._fresh(key, ttl)) is not None:
             return hit
         async with self._lock:
-            if (hit := self._fresh(key)) is not None:
+            if (hit := self._fresh(key, ttl)) is not None:
                 return hit
             try:
                 text = await self._download(url, key)
