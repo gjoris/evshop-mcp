@@ -90,9 +90,9 @@ def test_details_keep_description_facts(site):
 
 
 def test_details_fill_missing_soh_and_keep_unknown_year(monkeypatch):
-    c = {"year": None, "year_source": None, "battery_soh_pct": None, "battery_soh_text": None}
+    c = {"year": None, "year_source": None, "battery_kwh": 93, "battery_soh_pct": None, "battery_soh_text": None}
     server._add_detail(c, {"status_labels": [], "specs": {"Bouwjaar": "onbekend"}, "description": ["93% SoH"]})
-    assert c["year"] is None and c["battery_soh_pct"] == 93
+    assert c["year"] is None and c["battery_soh_pct"] == 93 and c["battery_kwh_note"]
     assert server._year_from({"specs": {"Bouwjaar": "1900"}}) is None
 
 
