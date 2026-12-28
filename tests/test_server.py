@@ -238,3 +238,12 @@ def test_car_pages_use_the_car_page_ttl(monkeypatch):
     monkeypatch.setattr(server, "fetcher", Recorder())
     run(server._detail_page("/product/x/"))
     assert seen == [("/product/x/", server.CAR_TTL_S)]
+
+
+def test_brand_filter_ignores_accents(site):
+    site.edits += [("Polestar 2 Standard Range", "Citroën ë-C4 Standard Range")]
+    site.products = [dict(p, brand=[155]) if p["id"] == 20035 else p for p in site.products]  # 155 = Citroën
+    for query in ("Citroen", "citroën", "CITROËN"):
+        r = run(server.search_cars(brand=query))
+        assert [c["id"] for c in r["cars"]] == [20035]
+    assert run(server.search_cars(model="e-c4"))["count"] == 1
