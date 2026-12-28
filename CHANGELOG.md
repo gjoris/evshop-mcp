@@ -14,4 +14,6 @@ All notable changes are listed here. The format follows
 - `get_car`: specifications, options, tri-state flags for heat pump, tow hitch and 360° camera with
   evidence, battery capacity and state of health, warranty, reservation status and contact.
 - Polite fetcher (≥1 s, memory and disk cache, stale copy when the site fails).
+- `battery_kwh_note` / `battery.capacity_note` when the listed capacity is really the state of
+  health in % (#1).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.

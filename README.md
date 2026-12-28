@@ -27,6 +27,9 @@ No login, no browser, no JavaScript is ever executed.
 | `search_cars` | Filter on brand, model (title words), price, year, km, battery kWh, and postcode + radius. Adds `distance_km` (straight line to the showroom). `include_details=true` also reads each result's car page for reservation status. |
 | `get_car` | One car by id, slug or URL: specifications, full option list, tri-state flags for heat pump, tow hitch and 360° camera (with evidence and source), battery capacity and state of health, range, warranty, status, price incl./excl. VAT and contact. |
 
+When the listed battery capacity equals the state of health in % (the site sometimes puts the SoH
+in the capacity field), `battery_kwh_note` says so; the real capacity is then unknown.
+
 Equipment flags are `true` (named in the option list or description), `false` (explicitly
 absent, e.g. "geen trekhaak") or `null` (not mentioned — unknown, not absent). A tow hitch that is
 only "voorbereiding" (pre-wiring) stays `null` with a note.
