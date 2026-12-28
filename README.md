@@ -107,6 +107,7 @@ the 24 cars up to EUR 35,000 took ~45 s the first time. Car pages are then reuse
 - The user agent says what it is: `evshop-mcp/<version> (+https://github.com/gjoris/evshop-mcp)`.
 - Everything from the site is treated as untrusted data: it is parsed as JSON or matched as
   text, never executed, and only links on `evshop.be` that the server builds itself are followed.
+  Redirects are followed by hand and only within `https://evshop.be`; a body is abandoned past 10 MB.
 
 ## Development
 

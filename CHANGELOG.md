@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Redirects are followed only within evshop.be, and bodies are read in chunks up to the size
+  limit (#13).
+
 ### Added
 
 - `search_cars`: brand, model, price, year, km, battery kWh and postcode + radius filters over the
