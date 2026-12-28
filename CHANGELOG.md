@@ -10,6 +10,8 @@ All notable changes are listed here. The format follows
 
 - Redirects are followed only within evshop.be, and bodies are read in chunks up to the size
   limit (#13).
+- An equipment flag is negated only by "geen …"/"zonder …" right before the item or ": nee" right
+  after it, not by a negation elsewhere on the line (#14).
 
 ### Added
 
