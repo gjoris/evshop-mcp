@@ -190,9 +190,14 @@ _SOH = [
 ]
 
 
+_GUARANTEE = re.compile(r"garantie|warranty|gewaarborgd|minimaal|minimum", re.I)
+
+
 def soh(texts: list[str]) -> tuple[float | None, str | None]:
     """Battery state of health in % and the line it was read from."""
     for line in texts:
+        if _GUARANTEE.search(line):  # "8 jaar garantie op 70% SoH" is a promise, not a measurement
+            continue
         for rx in _SOH:
             m = rx.search(line)
             if m:
