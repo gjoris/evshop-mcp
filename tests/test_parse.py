@@ -71,7 +71,7 @@ def test_list_page_skips_cards_without_a_product_link_and_tolerates_missing_part
     page = '<li class="x product type-product">no link</li><li class="product type-product"><a href="https://evshop.be/product/a/">x</a></li>'
     cars = parse.parse_list(page)["cars"]
     assert cars == [{"url": "https://evshop.be/product/a/", "slug": "a", "title": None, "battery_kwh": None, "km": None,
-                     "range_km": None, "price_eur": None, "vat_deductible": False, "lease_eur_month": None, "image": None}]
+                     "range_km": None, "price_eur": None, "price_on_request": False, "vat_deductible": False, "lease_eur_month": None, "image": None}]
 
 
 def test_json_list():
