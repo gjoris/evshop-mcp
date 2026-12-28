@@ -14,6 +14,8 @@ All notable changes are listed here. The format follows
   after it, not by a negation elsewhere on the line (#14).
 - A battery warranty line ("8 jaar garantie op 70% SoH") is no longer read as the state of health
   (#15).
+- Brand and model filters ignore accents, so `Citroen` finds `Citroën` and `Škoda` finds `Skoda`
+  (#16).
 
 ### Added
 
