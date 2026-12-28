@@ -47,7 +47,8 @@ only "voorbereiding" (pre-wiring) stays `null` with a note.
 - **Battery report.** EV Shop advertises a battery analysis with a report, but it does not publish
   the report per car. `get_car` returns `battery.report_url: null` with a note; ask EV Shop for the
   report. The state of health (`battery_soh_pct`) is read from the description when the dealer
-  wrote it there (e.g. "96.4% Batterijcapaciteit", "91,8 % SoH") — about a third of the cars.
+  wrote it there (e.g. "96.4% Batterijcapaciteit", "91,8 % SoH") — about a third of the cars. Warranty promises such as "8 jaar garantie op 70% SoH"
+  are skipped.
 - **Year.** The first registration ("06/2022") is in the description for some cars only. For the
   others the year comes from "Bouwjaar" on the car page, which costs one request per car. Year
   filters therefore read car pages, up to `EVSHOP_MAX_DETAILS` per search; cars that could not be
