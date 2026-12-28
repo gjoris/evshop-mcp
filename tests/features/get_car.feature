@@ -67,3 +67,8 @@ Feature: Details of one car
     Given the site lists "96.4 kWh" as the battery of car "bmw-i4-edrive40"
     When I ask for car "19324"
     Then the battery capacity has a note
+
+  Scenario: A car without a public price
+    Given the site shows price 0 for the Polestar 2 Standard Range
+    When I ask for car "20035"
+    Then the car is marked as price on request

@@ -271,3 +271,29 @@ def kwh_note(ctx, cid):
 @then("the battery capacity has a note")
 def capacity_note(ctx):
     assert "state of health" in ctx["car"]["battery"]["capacity_note"]
+
+
+@given("the site shows price 0 for the Polestar 2 Standard Range")
+def price_zero(site):
+    site.edits.append(("&nbsp;24.995", "&nbsp;0"))
+
+
+@then(parsers.parse("car {cid:d} is marked as price on request"))
+def on_request(ctx, cid):
+    c = _car(ctx, cid)
+    assert c["price_eur"] is None and c["price_on_request"] is True
+
+
+@then(parsers.parse("car {cid:d} is not in the result"))
+def absent(ctx, cid):
+    assert all(c["id"] != cid for c in ctx["result"]["cars"])
+
+
+@then("the result says price filters leave out cars with the price on request")
+def on_request_note(ctx):
+    assert "price on request" in ctx["result"]["price_note"]
+
+
+@then("the car is marked as price on request")
+def car_on_request(ctx):
+    assert ctx["car"]["price_eur"] is None and ctx["car"]["price_on_request"] is True
