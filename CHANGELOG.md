@@ -6,6 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-29
+
+### Changed
+
+- GitHub Actions are pinned to commit SHAs, checkout runs without persisted credentials, and the
+  release workflow is split into a read-only build job and a publish job (#24).
+
 ## [1.0.0] - 2026-12-28
 
 First stable release.
@@ -41,5 +48,6 @@ First stable release.
   to `robots.txt` (#6).
 - CI tests with a 100% line and branch coverage gate, BDD scenarios and a tag-driven release workflow.
 
-[Unreleased]: https://github.com/gjoris/evshop-mcp/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/gjoris/evshop-mcp/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/gjoris/evshop-mcp/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/gjoris/evshop-mcp/releases/tag/v1.0.0
